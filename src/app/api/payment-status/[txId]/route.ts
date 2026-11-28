@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { db } from '@/lib/db';
+import { getPaymentByTxId } from '@/lib/db';
 
 export async function GET(
   _req: Request,
@@ -7,9 +7,7 @@ export async function GET(
 ) {
   const { txId } = await params;
 
-  const payment = db.prepare(
-    'SELECT status, paidAt, customerEmail FROM payments WHERE txId = ?'
-  ).get(txId) as any;
+  const payment = await getPaymentByTxId(txId);
 
   if (!payment) {
     return NextResponse.json({ error: 'Pagamento não encontrado' }, { status: 404 });

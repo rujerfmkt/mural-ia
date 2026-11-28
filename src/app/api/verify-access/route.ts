@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { db } from '@/lib/db';
+import { getAccessByCode, getAccessByEmail } from '@/lib/db';
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
@@ -10,12 +10,12 @@ export async function GET(req: Request) {
     return NextResponse.json({ authorized: false }, { status: 400 });
   }
 
-  let access: any;
+  let access = null;
 
   if (code) {
-    access = db.prepare('SELECT * FROM accesses WHERE code = ?').get(code);
+    access = await getAccessByCode(code);
   } else if (email) {
-    access = db.prepare('SELECT * FROM accesses WHERE email = ? ORDER BY createdAt DESC LIMIT 1').get(email);
+    access = await getAccessByEmail(email);
   }
 
   if (!access) {
