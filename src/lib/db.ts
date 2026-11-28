@@ -35,14 +35,20 @@ const STORE_NAME = 'muralia';
 
 function hasBlobs(): boolean {
   return Boolean(
-    process.env.NETLIFY ||
-      process.env.NETLIFY_BLOBS_CONTEXT ||
+    process.env.NETLIFY_BLOBS_CONTEXT ||
       (process.env.NETLIFY_BLOBS_SITE_ID && process.env.NETLIFY_BLOBS_TOKEN)
   );
 }
 
 function store() {
-  return getStore(STORE_NAME);
+  if (process.env.NETLIFY_BLOBS_CONTEXT) {
+    return getStore(STORE_NAME);
+  }
+  return getStore({
+    name: STORE_NAME,
+    siteID: process.env.NETLIFY_BLOBS_SITE_ID as string,
+    token: process.env.NETLIFY_BLOBS_TOKEN as string,
+  });
 }
 
 // ---- fallback em memória (dev) ----
