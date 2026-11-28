@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
-import { resend } from '@/lib/resend';
+import { getResend } from '@/lib/resend';
 
 const ACCESS_EXPIRES_DAYS = 365;
 const WEBHOOK_SECRET = process.env.CAKTO_WEBHOOK_SECRET;
@@ -80,9 +80,10 @@ export async function POST(req: Request) {
     ).run(accessId, accessCode, customerEmail, payment.id, now, expiresAt);
 
     // Envia e-mail de confirmação (se Resend configurado)
-    if (process.env.RESEND_API_KEY && customerEmail) {
+    const resendInstance = getResend();
+    if (resendInstance && customerEmail) {
       try {
-        await resend.emails.send({
+        await resendInstance.emails.send({
           from: 'Muralia <contato@muralia.com>',
           to: [customerEmail],
           subject: 'Seu acesso ao Muralia foi liberado 🎉',
