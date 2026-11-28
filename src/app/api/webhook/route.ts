@@ -16,13 +16,18 @@ function generateAccessCode(): string {
 
 export async function POST(req: Request) {
   try {
-    // Verifica secret da Cakto (opcional, se configurado)
-    const secret = req.headers.get('x-webhook-secret') || req.headers.get('webhook-secret');
+    const body = await req.json();
+
+    // Verifica secret da Cakto (a Cakto envia o segredo no campo `secret` do corpo)
+    const secret =
+      (typeof body?.secret === 'string' ? body.secret : undefined) ||
+      req.headers.get('x-webhook-secret') ||
+      req.headers.get('webhook-secret') ||
+      undefined;
     if (WEBHOOK_SECRET && secret !== WEBHOOK_SECRET) {
       return NextResponse.json({ error: 'Secret inválido' }, { status: 401 });
     }
 
-    const body = await req.json();
     const event = body.event;
 
     // Só processa compra aprovada
