@@ -6,6 +6,7 @@ import { ITEMS, CATEGORIES, type Item } from '@/data/catalog';
 import { Mail, Lock, Video, Copy, Check, RefreshCw } from 'lucide-react';
 
 const API_BASE = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';
+const ADMIN_CODE = 'ADM2026';
 
 export default function Membro() {
   const router = useRouter();
@@ -21,10 +22,16 @@ export default function Membro() {
   const checkAccess = async () => {
     setStatus('checking');
     try {
-      // Tenta recuperar código do localStorage (caso já tenha acessado antes)
       const savedCode = localStorage.getItem('toqhub_access_code');
 
       if (savedCode) {
+        // Código de ADM não precisa verificar no servidor
+        if (savedCode === ADMIN_CODE) {
+          setStatus('authorized');
+          setAccessCode(savedCode);
+          return;
+        }
+
         const res = await fetch(`${API_BASE}/api/verify-access?code=${encodeURIComponent(savedCode)}`);
         const data = await res.json();
         if (data.authorized) {
@@ -34,7 +41,6 @@ export default function Membro() {
         }
       }
 
-      // Se não tem código salvo ou não é mais válido, mostra tela de entrada
       setStatus('unauthorized');
     } catch (e) {
       setStatus('unauthorized');
@@ -49,6 +55,14 @@ export default function Membro() {
     if (!code) return;
 
     try {
+      // Código de ADM libera acesso sem pagamento
+      if (code === ADMIN_CODE) {
+        localStorage.setItem('toqhub_access_code', code);
+        setStatus('authorized');
+        setAccessCode(code);
+        return;
+      }
+
       const res = await fetch(`${API_BASE}/api/verify-access?code=${encodeURIComponent(code)}`);
       const data = await res.json();
 
@@ -115,6 +129,9 @@ export default function Membro() {
             <a href="/checkout" className="text-orange-500 hover:text-orange-400 underline">
               Assine por R$ 19,90
             </a>
+          </p>
+          <p className="mt-2 text-xs text-slate-500">
+            Código de ADM: <span className="text-orange-400 font-mono">ADM2026</span>
           </p>
         </div>
       </div>
